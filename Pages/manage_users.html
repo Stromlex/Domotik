@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Usuarios - Domotik</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        /* === TEMA OSCURO COHERENTE === */
+        body {
+            background: linear-gradient(135deg, #0a1a2f, #092c48);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .form-container {
+            background: rgba(255,255,255,0.08);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: #9ca3af;
+        }
+
+        .btn-agregar {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-agregar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .table-container {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .user-table th {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            padding: 16px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #e2e8f0;
+        }
+
+        .user-table tr:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .user-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .btn-accion {
+            padding: 10px 14px;
+            margin: 4px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-permisos { 
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+        .btn-editar { 
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+        .btn-eliminar { 
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-accion:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .back-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 114, 128, 0.4);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .user-role {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(45deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #e2e8f0;
+            margin-bottom: 20px;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+        }
+
+        /* === ALERTAS BONITAS === */
+        .alerta {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 18px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2.6s forwards;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border-left: 5px solid;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+        }
+
+        .alerta.exito {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-left-color: #047857;
+        }
+
+        .alerta.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-left-color: #b91c1c;
+        }
+
+        .alerta::before {
+            font-size: 20px;
+        }
+
+        .alerta.exito::before {
+            content: "✅";
+        }
+
+        .alerta.error::before {
+            content: "⚠️";
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        /* === MODALES BONITOS === */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b, #374151);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            color: white;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .modal-header .icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .modal-body {
+            margin-bottom: 25px;
+        }
+
+        .modal-text {
+            color: #e2e8f0;
+            text-align: center;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 16px;
+            margin: 10px 0;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: rgba(255,255,255,0.15);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .modal-btn.danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .modal-btn.cancel {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .permiso-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            margin: 12px 0;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            transition: background 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .permiso-item:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .permiso-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <h1>👥 Gestión de Usuarios</h1>
+            <div class="user-info">
+                <span id="currentUser">Administrador</span>
+                <span class="user-role">Admin</span>
+            </div>
+        </nav>
+
+        <!-- Formulario para agregar usuarios -->
+        <div class="form-container">
+            <h2>➕ Agregar Nuevo Usuario</h2>
+            <div class="form-group">
+                <label for="nuevoUsuario">Nombre de usuario:</label>
+                <input type="text" id="nuevoUsuario" placeholder="Ingresa el nombre de usuario">
+            </div>
+            <div class="form-group">
+                <label for="nuevaContrasena">Contraseña:</label>
+                <input type="password" id="nuevaContrasena" placeholder="Ingresa la contraseña">
+            </div>
+            <div class="form-group">
+                <label for="nuevoRol">Rol:</label>
+                <select id="nuevoRol">
+                    <option value="">Selecciona un rol</option>
+                    <option value="Administrador">Administrador</option>
+                    <option value="Dueño">Dueño</option>
+                    <option value="Técnico">Técnico</option>
+                    <option value="Invitado">Invitado</option>
+                </select>
+            </div>
+            <button class="btn-agregar" onclick="agregarUsuario()">
+                ➕ Agregar Usuario
+            </button>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <div class="table-container">
+            <h2>📋 Usuarios Existentes</h2>
+            <table class="user-table" id="tablaUsuarios">
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Permisos</th>
+                    <th>Acciones</th>
+                </tr>
+                <!-- La tabla se llena con JavaScript -->
+            </table>
+        </div>
+
+        <!-- Modal para permisos -->
+        <div id="permisoEditor"></div>
+
+        <!-- Modal para eliminar usuario -->
+        <div id="modalEliminar" class="modal-backdrop">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="icon">🗑️</div>
+                    <h3>Eliminar Usuario</h3>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-text" id="textoEliminar">¿Estás seguro de que quieres eliminar este usuario?</p>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn danger" onclick="confirmarEliminar()">✅ Sí, Eliminar</button>
+                    <button class="modal-btn cancel" onclick="cancelarEliminar()">❌ Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para editar usuario -->
+        <div id="modalEditar" class="modal-backdrop">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="icon">✏️</div>
+                    <h3>Editar Usuario</h3>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="editNombre" class="modal-input" placeholder="Nombre de usuario">
+                    <input type="password" id="editContrasena" class="modal-input" placeholder="Nueva contraseña">
+                    <select id="editRol" class="modal-input">
+                        <option value="">Seleccionar rol</option>
+                        <option value="Administrador">Administrador</option>
+                        <option value="Dueño">Dueño</option>
+                        <option value="Técnico">Técnico</option>
+                        <option value="Invitado">Invitado</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn confirm" onclick="confirmarEditar()">💾 Guardar Cambios</button>
+                    <button class="modal-btn cancel" onclick="cancelarEditar()">❌ Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón de volver -->
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">
+            ← Volver al Dashboard
+        </button>
+    </div>
+
+    <script>
+        // ===================== DATOS =====================
+        let usuarios = JSON.parse(localStorage.getItem("usuariosDomotik")) || [
+            { user: "admin", pass: "1234", rol: "Administrador", permisos: ["Gestionar Usuarios"] },
+            { user: "dueno", pass: "1234", rol: "Dueño", permisos: ["Gestionar Dispositivos", "Controlar Dispositivos"] },
+            { user: "tecnico", pass: "1234", rol: "Técnico", permisos: ["Modo Prueba"] },
+            { user: "invitado", pass: "1234", rol: "Invitado", permisos: ["Visualizar Dispositivos"] }
+        ];
+
+        // Variables para modales
+        let usuarioSeleccionadoIndex = -1;
+
+        // ===================== FUNCIONES =====================
+        function guardarUsuarios() {
+            localStorage.setItem("usuariosDomotik", JSON.stringify(usuarios));
+        }
+
+        function notificar(mensaje, tipo = "exito") {
+            let alerta = document.createElement("div");
+            alerta.className = `alerta ${tipo}`;
+            alerta.innerHTML = `<span>${mensaje}</span>`;
+            document.body.appendChild(alerta);
+            setTimeout(() => {
+                if (alerta.parentNode) {
+                    alerta.remove();
+                }
+            }, 3000);
+        }
+
+        function mostrarUsuarios() {
+            const tabla = document.getElementById("tablaUsuarios");
+            if (!tabla) return;
+
+            // Mantener solo los headers
+            const headers = tabla.innerHTML.split('</tr>')[0] + '</tr>';
+            tabla.innerHTML = headers;
+
+            usuarios.forEach((u, i) => {
+                const fila = document.createElement("tr");
+                fila.innerHTML = `
+                    <td><strong>${u.user}</strong></td>
+                    <td><span style="color: #60a5fa;">${u.rol}</span></td>
+                    <td><span style="color: #9ca3af;">${u.permisos?.join(", ") || "—"}</span></td>
+                    <td>
+                        ${u.rol === "Invitado" ? 
+                            `<button class="btn-accion btn-permisos" onclick="editarPermisos(${i})">⚙️ Permisos</button>` : 
+                            "<span style='color: #6b7280;'>—</span>"}
+                        <button class="btn-accion btn-editar" onclick="mostrarModalEditar(${i})">✏️ Editar</button>
+                        <button class="btn-accion btn-eliminar" onclick="mostrarModalEliminar(${i})">🗑️ Eliminar</button>
+                    </td>`;
+                tabla.appendChild(fila);
+            });
+        }
+
+        function agregarUsuario() {
+            const nombre = document.getElementById("nuevoUsuario").value.trim();
+            const contrasena = document.getElementById("nuevaContrasena").value.trim();
+            const rol = document.getElementById("nuevoRol").value;
+
+            if (!nombre || !contrasena || !rol) {
+                notificar("❌ Completa todos los campos", "error");
+                return;
+            }
+            
+            if (usuarios.some(u => u.user === nombre)) {
+                notificar("⚠️ El usuario ya existe", "error");
+                return;
+            }
+
+            const nuevoUsuario = { 
+                user: nombre, 
+                pass: contrasena, 
+                rol: rol, 
+                permisos: [] 
+            };
+
+            if (rol === "Invitado") {
+                nuevoUsuario.permisos = ["Visualizar Dispositivos"];
+            }
+
+            usuarios.push(nuevoUsuario);
+            guardarUsuarios();
+            mostrarUsuarios();
+            
+            // Limpiar formulario
+            document.getElementById("nuevoUsuario").value = "";
+            document.getElementById("nuevaContrasena").value = "";
+            document.getElementById("nuevoRol").value = "";
+            
+            notificar("✅ Usuario agregado correctamente");
+        }
+
+        // ===================== MODALES ELIMINAR =====================
+        function mostrarModalEliminar(i) {
+            usuarioSeleccionadoIndex = i;
+            const usuario = usuarios[i];
+            document.getElementById('textoEliminar').innerHTML = 
+                `¿Estás seguro de que quieres eliminar al usuario <strong>"${usuario.user}"</strong>?<br><br>
+                 <span style="color: #ef4444; font-size: 0.9em;">⚠️ Esta acción no se puede deshacer</span>`;
+            document.getElementById('modalEliminar').style.display = 'flex';
+        }
+
+        function confirmarEliminar() {
+            if (usuarioSeleccionadoIndex !== -1) {
+                const usuarioEliminado = usuarios[usuarioSeleccionadoIndex].user;
+                usuarios.splice(usuarioSeleccionadoIndex, 1);
+                guardarUsuarios();
+                mostrarUsuarios();
+                cancelarEliminar();
+                notificar(`🗑️ Usuario "${usuarioEliminado}" eliminado correctamente`);
+            }
+        }
+
+        function cancelarEliminar() {
+            document.getElementById('modalEliminar').style.display = 'none';
+            usuarioSeleccionadoIndex = -1;
+        }
+
+        // ===================== MODALES EDITAR =====================
+        function mostrarModalEditar(i) {
+            usuarioSeleccionadoIndex = i;
+            const usuario = usuarios[i];
+            
+            document.getElementById('editNombre').value = usuario.user;
+            document.getElementById('editContrasena').value = usuario.pass;
+            document.getElementById('editRol').value = usuario.rol;
+            
+            document.getElementById('modalEditar').style.display = 'flex';
+        }
+
+        function confirmarEditar() {
+            if (usuarioSeleccionadoIndex !== -1) {
+                const nuevoNombre = document.getElementById('editNombre').value.trim();
+                const nuevaContrasena = document.getElementById('editContrasena').value.trim();
+                const nuevoRol = document.getElementById('editRol').value;
+
+                if (!nuevoNombre || !nuevaContrasena || !nuevoRol) {
+                    notificar("❌ Completa todos los campos", "error");
+                    return;
+                }
+
+                usuarios[usuarioSeleccionadoIndex] = { 
+                    ...usuarios[usuarioSeleccionadoIndex],
+                    user: nuevoNombre, 
+                    pass: nuevaContrasena, 
+                    rol: nuevoRol 
+                };
+                
+                guardarUsuarios();
+                mostrarUsuarios();
+                cancelarEditar();
+                notificar("✏️ Usuario modificado correctamente");
+            }
+        }
+
+        function cancelarEditar() {
+            document.getElementById('modalEditar').style.display = 'none';
+            usuarioSeleccionadoIndex = -1;
+        }
+
+      // ===================== PERMISOS CORREGIDO =====================
+function editarPermisos(i) {
+    console.log("🔧 Editando permisos para usuario:", i, usuarios[i]);
+    
+    const u = usuarios[i];
+    
+    // Asegurarnos de que permisos existe
+    if (!u.permisos) {
+        u.permisos = [];
+    }
+    
+    console.log("Permisos actuales:", u.permisos);
+    
+    // Crear modal de permisos desde cero
+    const modalHTML = `
+        <div class="modal-backdrop" id="modalPermisos" style="display: flex; z-index: 1000;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="icon">🔧</div>
+                    <h3>Permisos para <span style="color: #60a5fa;">${u.user}</span></h3>
+                </div>
+                <div class="modal-body">
+                    <div class="permiso-item">
+                        <input type="checkbox" id="checkVisualizar" ${u.permisos.includes("Visualizar Dispositivos") ? "checked" : ""}>
+                        <label for="checkVisualizar">👁️ Visualizar Dispositivos</label>
+                    </div>
+                    <div class="permiso-item">
+                        <input type="checkbox" id="checkControlar" ${u.permisos.includes("Controlar Dispositivos") ? "checked" : ""}>
+                        <label for="checkControlar">🎛️ Controlar Dispositivos</label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn confirm" id="btnGuardarPermisos">💾 Guardar</button>
+                    <button class="modal-btn cancel" id="btnCancelarPermisos">❌ Cancelar</button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Insertar el modal en el body
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Agregar event listeners
+    document.getElementById('btnGuardarPermisos').onclick = function() {
+        guardarPermisosNuevo(i);
+    };
+    
+    document.getElementById('btnCancelarPermisos').onclick = function() {
+        document.getElementById('modalPermisos').remove();
+    };
+}
+
+function guardarPermisosNuevo(i) {
+    const checkVisualizar = document.getElementById('checkVisualizar');
+    const checkControlar = document.getElementById('checkControlar');
+    
+    if (!checkVisualizar || !checkControlar) {
+        console.error("No se encontraron los checkboxes");
+        return;
+    }
+    
+    const permisos = [];
+    if (checkVisualizar.checked) permisos.push("Visualizar Dispositivos");
+    if (checkControlar.checked) permisos.push("Controlar Dispositivos");
+    
+    console.log("💾 Guardando permisos:", permisos);
+    
+    usuarios[i].permisos = permisos;
+    guardarUsuarios();
+    mostrarUsuarios();
+    
+    // Cerrar modal
+    const modal = document.getElementById('modalPermisos');
+    if (modal) modal.remove();
+    
+    notificar("✅ Permisos actualizados correctamente");
+}
+function guardarPermisosNuevo(i) {
+    const checkVisualizar = document.getElementById('checkVisualizar');
+    const checkControlar = document.getElementById('checkControlar');
+    
+    const permisos = [];
+    if (checkVisualizar && checkVisualizar.checked) permisos.push("Visualizar Dispositivos");
+    if (checkControlar && checkControlar.checked) permisos.push("Controlar Dispositivos");
+    
+    console.log("💾 Guardando permisos:", permisos);
+    
+    usuarios[i].permisos = permisos;
+    guardarUsuarios();
+    mostrarUsuarios();
+    
+    // Cerrar modal
+    const modal = document.getElementById('modalPermisos');
+    if (modal) modal.remove();
+    
+    notificar("✅ Permisos actualizados correctamente");
+}
+        // ===================== INICIALIZACIÓN =====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Inicializando gestión de usuarios...");
+            mostrarUsuarios();
+            
+            // Mostrar usuario actual
+            const userData = JSON.parse(localStorage.getItem("usuarioActivo"));
+            if (userData) {
+                document.getElementById("currentUser").textContent = userData.user;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domotik - Dashboard</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        /* === TEMA OSCURO COHERENTE === */
+        body {
+            background: linear-gradient(135deg, #0a1a2f, #092c48);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #60a5fa, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-welcome {
+            text-align: center;
+            background: rgba(255,255,255,0.08);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-left: 5px solid #2563eb;
+        }
+
+        .user-welcome h2 {
+            margin-bottom: 10px;
+            color: #e2e8f0;
+            font-size: 1.8em;
+        }
+
+        .user-role-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .dashboard-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .btn-dashboard {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-decoration: none;
+            min-height: 100px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-blue { 
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .btn-green { 
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .btn-purple { 
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        .btn-orange { 
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .btn-red { 
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+
+        .btn-blue:hover { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4); }
+        .btn-green:hover { box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4); }
+        .btn-purple:hover { box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4); }
+        .btn-orange:hover { box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4); }
+        .btn-red:hover { box-shadow: 0 12px 30px rgba(239, 68, 68, 0.4); }
+
+        /* === ALERTAS BONITAS === */
+        .alerta {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 18px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2.6s forwards;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border-left: 5px solid;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+        }
+
+        .alerta.exito {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-left-color: #047857;
+        }
+
+        .alerta.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-left-color: #b91c1c;
+        }
+
+        .alerta::before {
+            font-size: 20px;
+        }
+
+        .alerta.exito::before {
+            content: "✅";
+        }
+
+        .alerta.error::before {
+            content: "⚠️";
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 Panel de Control Domotik</h1>
+        <div id="opciones">
+            <!-- Los botones se cargan automáticamente con JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // ===================== FUNCIONES =====================
+        function notificar(mensaje, tipo = "exito") {
+            let alerta = document.createElement("div");
+            alerta.className = `alerta ${tipo}`;
+            alerta.innerHTML = `<span>${mensaje}</span>`;
+            document.body.appendChild(alerta);
+            setTimeout(() => {
+                if (alerta.parentNode) {
+                    alerta.remove();
+                }
+            }, 3000);
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem("usuarioActivo");
+            notificar("👋 Sesión cerrada correctamente");
+            setTimeout(() => {
+                window.location.href = "../index.html";
+            }, 1000);
+        }
+
+        function mostrarOpciones() {
+            console.log("Ejecutando mostrarOpciones...");
+            
+            const userData = JSON.parse(localStorage.getItem("usuarioActivo"));
+            if (!userData) {
+                console.log("No hay usuario activo, redirigiendo...");
+                window.location.href = "../index.html";
+                return;
+            }
+            
+            const rol = userData.rol;
+            const permisos = userData.permisos || [];
+
+            console.log("Usuario:", userData.user, "Rol:", rol);
+
+            const contenedor = document.getElementById("opciones");
+            if (!contenedor) {
+                console.error("No se encontró el elemento 'opciones'");
+                return;
+            }
+
+            // Limpiar y mostrar información del usuario
+            contenedor.innerHTML = `
+                <div class="user-welcome">
+                    <h2>Bienvenido <span style="color: #60a5fa;">${userData.user}</span></h2>
+                    <div class="user-role-badge">${rol}</div>
+                </div>
+                <div class="dashboard-buttons" id="botonesContainer">
+                    <!-- Botones se insertan aquí -->
+                </div>
+            `;
+
+            const botonesContainer = document.getElementById("botonesContainer");
+            const botones = [];
+
+            // Administrador
+            if (rol === "Administrador") {
+                botones.push({ texto: "👥 Gestionar Usuarios", destino: "manage_users.html", color: "btn-blue" });
+            }
+
+            // Dueño
+            if (rol === "Dueño") {
+                botones.push({ texto: "💡 Gestionar Dispositivos", destino: "manage_devices.html", color: "btn-green" });
+                botones.push({ texto: "🎛️ Controlar Dispositivos", destino: "guest_control.html", color: "btn-purple" });
+            }
+
+            // Técnico
+            if (rol === "Técnico") {
+                botones.push({ texto: "🧰 Modo Prueba", destino: "test_mode.html", color: "btn-orange" });
+            }
+
+            // Invitado
+            if (rol === "Invitado") {
+                if (permisos.includes("Visualizar Dispositivos")) {
+                    botones.push({ texto: "👁️ Visualizar Dispositivos", destino: "guest_view.html", color: "btn-blue" });
+                }
+                if (permisos.includes("Controlar Dispositivos")) {
+                    botones.push({ texto: "🎛️ Control de Dispositivos", destino: "guest_control.html", color: "btn-green" });
+                }
+            }
+
+            // Crear botones
+            botones.forEach(b => {
+                const btn = document.createElement("button");
+                btn.className = `btn-dashboard ${b.color}`;
+                btn.innerHTML = `<span>${b.texto}</span>`;
+                btn.onclick = () => window.location.href = b.destino;
+                botonesContainer.appendChild(btn);
+            });
+
+            // Botón de cerrar sesión
+            const cerrarBtn = document.createElement("button");
+            cerrarBtn.className = "btn-dashboard btn-red";
+            cerrarBtn.innerHTML = "<span>🚪 Cerrar sesión</span>";
+            cerrarBtn.onclick = cerrarSesion;
+            botonesContainer.appendChild(cerrarBtn);
+
+            console.log("Botones creados:", botones.length);
+        }
+
+        // ===================== INICIALIZACIÓN =====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM cargado - Inicializando dashboard...");
+            mostrarOpciones();
+        });
+
+        // Forzar si no se ejecuta
+        setTimeout(function() {
+            if (!document.querySelector('.dashboard-buttons')) {
+                console.log("Forzando inicialización...");
+                mostrarOpciones();
+            }
+        }, 500);
+    </script>
+</body>
+</html>
