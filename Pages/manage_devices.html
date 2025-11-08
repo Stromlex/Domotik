@@ -201,7 +201,7 @@
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
     }
-    .btn-editar { 
+    .btn-modificar { 
       background: linear-gradient(135deg, #f59e0b, #d97706);
       box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
     }
@@ -273,7 +273,7 @@
       border-radius: 12px;
       color: white;
       font-weight: 600;
-      z-index: 1000;
+      z-index: 10001; /* Aumentado para que aparezca sobre los modales */
       animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2.6s forwards;
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
       border-left: 5px solid;
@@ -560,21 +560,21 @@
     </div>
   </div>
 
-  <!-- Modal para editar dispositivo -->
-  <div id="modalEditar" class="modal-backdrop">
+  <!-- Modal para modificar dispositivo -->
+  <div id="modalModificar" class="modal-backdrop">
     <div class="modal-content">
       <div class="modal-header">
         <div class="icon">✏️</div>
-        <h3>Editar Dispositivo</h3>
+        <h3>Modificar Dispositivo</h3>
       </div>
       <div class="modal-body">
-        <input type="text" id="editNombre" class="modal-input" placeholder="Nombre del dispositivo">
-        <input type="text" id="editTipo" class="modal-input" placeholder="Tipo del dispositivo">
-        <input type="text" id="editZona" class="modal-input" placeholder="Zona del dispositivo">
+        <input type="text" id="modificarNombre" class="modal-input" placeholder="Nombre del dispositivo">
+        <input type="text" id="modificarTipo" class="modal-input" placeholder="Tipo del dispositivo">
+        <input type="text" id="modificarZona" class="modal-input" placeholder="Zona del dispositivo">
       </div>
       <div class="modal-actions">
-        <button class="modal-btn confirm" onclick="confirmarEditarDispositivo()">💾 Guardar Cambios</button>
-        <button class="modal-btn cancel" onclick="cancelarEditarDispositivo()">❌ Cancelar</button>
+        <button class="modal-btn confirm" onclick="confirmarModificarDispositivo()">💾 Guardar Cambios</button>
+        <button class="modal-btn cancel" onclick="cancelarModificarDispositivo()">❌ Cancelar</button>
       </div>
     </div>
   </div>
@@ -612,6 +612,18 @@
 
       if (!nombre || !tipo || !zona) {
         notificar("❌ Completa todos los campos", "error");
+        return;
+      }
+
+      // VALIDACIÓN DE DISPOSITIVO DUPLICADO
+      const dispositivoExistente = dispositivos.find(d => 
+        d.nombre.toLowerCase() === nombre.toLowerCase() && 
+        d.tipo.toLowerCase() === tipo.toLowerCase() && 
+        d.zona.toLowerCase() === zona.toLowerCase()
+      );
+
+      if (dispositivoExistente) {
+        notificar(`❌ Ya existe un dispositivo con el nombre "${nombre}", tipo "${tipo}" en la zona "${zona}"`, "error");
         return;
       }
 
@@ -659,7 +671,7 @@
                 ${d.estado === "Encendido" ? "🔌 Apagar" : "💡 Encender"}
               </button>
             ` : ""}
-            <button class="btn-accion btn-editar" onclick="mostrarModalEditar(${i})">✏️ Editar</button>
+            <button class="btn-accion btn-modificar" onclick="mostrarModalModificar(${i})">✏️ Modificar</button>
             <button class="btn-accion btn-eliminar" onclick="mostrarModalEliminar(${i})">🗑️ Eliminar</button>
           </td>`;
         tabla.appendChild(fila);
@@ -701,26 +713,39 @@
       dispositivoSeleccionadoIndex = -1;
     }
 
-    // ===================== MODALES PARA EDITAR =====================
-    function mostrarModalEditar(i) {
+    // ===================== MODALES PARA MODIFICAR =====================
+    function mostrarModalModificar(i) {
       dispositivoSeleccionadoIndex = i;
       const dispositivo = dispositivos[i];
       
-      document.getElementById('editNombre').value = dispositivo.nombre;
-      document.getElementById('editTipo').value = dispositivo.tipo;
-      document.getElementById('editZona').value = dispositivo.zona;
+      document.getElementById('modificarNombre').value = dispositivo.nombre;
+      document.getElementById('modificarTipo').value = dispositivo.tipo;
+      document.getElementById('modificarZona').value = dispositivo.zona;
       
-      document.getElementById('modalEditar').style.display = 'flex';
+      document.getElementById('modalModificar').style.display = 'flex';
     }
 
-    function confirmarEditarDispositivo() {
+    function confirmarModificarDispositivo() {
       if (dispositivoSeleccionadoIndex !== -1) {
-        const nuevoNombre = document.getElementById('editNombre').value.trim();
-        const nuevoTipo = document.getElementById('editTipo').value.trim();
-        const nuevaZona = document.getElementById('editZona').value.trim();
+        const nuevoNombre = document.getElementById('modificarNombre').value.trim();
+        const nuevoTipo = document.getElementById('modificarTipo').value.trim();
+        const nuevaZona = document.getElementById('modificarZona').value.trim();
 
         if (!nuevoNombre || !nuevoTipo || !nuevaZona) {
           notificar("❌ Completa todos los campos", "error");
+          return;
+        }
+
+        // VALIDACIÓN DE DISPOSITIVO DUPLICADO AL MODIFICAR
+        const dispositivoDuplicado = dispositivos.find((d, index) => 
+          index !== dispositivoSeleccionadoIndex &&
+          d.nombre.toLowerCase() === nuevoNombre.toLowerCase() && 
+          d.tipo.toLowerCase() === nuevoTipo.toLowerCase() && 
+          d.zona.toLowerCase() === nuevaZona.toLowerCase()
+        );
+
+        if (dispositivoDuplicado) {
+          notificar(`❌ Ya existe otro dispositivo con el nombre "${nuevoNombre}", tipo "${nuevoTipo}" en la zona "${nuevaZona}"`, "error");
           return;
         }
 
@@ -733,13 +758,13 @@
         
         localStorage.setItem("dispositivosDomotik", JSON.stringify(dispositivos));
         mostrarDispositivos(true);
-        cancelarEditarDispositivo();
+        cancelarModificarDispositivo();
         notificar("✏️ Dispositivo modificado correctamente");
       }
     }
 
-    function cancelarEditarDispositivo() {
-      document.getElementById('modalEditar').style.display = 'none';
+    function cancelarModificarDispositivo() {
+      document.getElementById('modalModificar').style.display = 'none';
       dispositivoSeleccionadoIndex = -1;
     }
 
@@ -762,7 +787,8 @@
         dispositivoSeleccionadoIndex = -1;
       }
     });
+
+    
   </script>
 </body>
 </html>
-

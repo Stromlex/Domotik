@@ -510,3 +510,31 @@ h2 {
     border-color: #2563eb;
     background: rgba(255,255,255,0.15);
 }
+
+.modal-input select {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    width: 100%;
+    font-size: 16px;
+}
+
+.modal-input select option {
+    background: #1e293b;
+    color: white;
+    padding: 10px;
+}
+
+.modal-input select:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: rgba(255,255,255,0.15);
+}
+
+.form-group select option {
+    background: #1e293b;
+    color: white;
+    padding: 10px;
+}

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,8 +22,8 @@
             background: rgba(255, 255, 255, 0.05);
             padding: 30px;
             border-radius: 20px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         h1 {
@@ -37,11 +38,11 @@
 
         .user-welcome {
             text-align: center;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
             padding: 25px;
             border-radius: 15px;
             margin: 25px 0;
-            border: 1px solid rgba(255,255,255,0.15);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             border-left: 5px solid #2563eb;
         }
 
@@ -85,40 +86,58 @@
             color: white;
             text-decoration: none;
             min-height: 100px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
         }
 
-        .btn-blue { 
+        .btn-blue {
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             border: 1px solid rgba(37, 99, 235, 0.3);
         }
-        .btn-green { 
+
+        .btn-green {
             background: linear-gradient(135deg, #10b981, #059669);
             border: 1px solid rgba(16, 185, 129, 0.3);
         }
-        .btn-purple { 
+
+        .btn-purple {
             background: linear-gradient(135deg, #8b5cf6, #7c3aed);
             border: 1px solid rgba(139, 92, 246, 0.3);
         }
-        .btn-orange { 
+
+        .btn-orange {
             background: linear-gradient(135deg, #f59e0b, #d97706);
             border: 1px solid rgba(245, 158, 11, 0.3);
         }
-        .btn-red { 
+
+        .btn-red {
             background: linear-gradient(135deg, #ef4444, #dc2626);
             border: 1px solid rgba(239, 68, 68, 0.3);
         }
 
         .btn-dashboard:hover {
             transform: translateY(-5px);
-            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
         }
 
-        .btn-blue:hover { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4); }
-        .btn-green:hover { box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4); }
-        .btn-purple:hover { box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4); }
-        .btn-orange:hover { box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4); }
-        .btn-red:hover { box-shadow: 0 12px 30px rgba(239, 68, 68, 0.4); }
+        .btn-blue:hover {
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-green:hover {
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-purple:hover {
+            box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-orange:hover {
+            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-red:hover {
+            box-shadow: 0 12px 30px rgba(239, 68, 68, 0.4);
+        }
 
         /* === ALERTAS BONITAS === */
         .alerta {
@@ -167,6 +186,7 @@
                 transform: translateX(100%);
                 opacity: 0;
             }
+
             to {
                 transform: translateX(0);
                 opacity: 1;
@@ -181,6 +201,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <h1>🏠 Panel de Control Domotik</h1>
@@ -213,14 +234,14 @@
 
         function mostrarOpciones() {
             console.log("Ejecutando mostrarOpciones...");
-            
+
             const userData = JSON.parse(localStorage.getItem("usuarioActivo"));
             if (!userData) {
                 console.log("No hay usuario activo, redirigiendo...");
                 window.location.href = "../index.html";
                 return;
             }
-            
+
             const rol = userData.rol;
             const permisos = userData.permisos || [];
 
@@ -255,6 +276,7 @@
             if (rol === "Dueño") {
                 botones.push({ texto: "💡 Gestionar Dispositivos", destino: "manage_devices.html", color: "btn-green" });
                 botones.push({ texto: "🎛️ Controlar Dispositivos", destino: "guest_control.html", color: "btn-purple" });
+                botones.push({ texto: "👁️ Visualizar Dispositivos", destino: "guest_view.html", color: "btn-blue" }); // NUEVO BOTÓN
             }
 
             // Técnico
@@ -292,13 +314,13 @@
         }
 
         // ===================== INICIALIZACIÓN =====================
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             console.log("DOM cargado - Inicializando dashboard...");
             mostrarOpciones();
         });
 
         // Forzar si no se ejecuta
-        setTimeout(function() {
+        setTimeout(function () {
             if (!document.querySelector('.dashboard-buttons')) {
                 console.log("Forzando inicialización...");
                 mostrarOpciones();
@@ -306,4 +328,5 @@
         }, 500);
     </script>
 </body>
+
 </html>

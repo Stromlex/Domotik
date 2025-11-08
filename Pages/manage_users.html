@@ -65,6 +65,13 @@
             color: #9ca3af;
         }
 
+        /* ESTILOS ESPECÍFICOS PARA SELECTS - CORREGIDOS */
+        .form-group select option {
+            background: #1e293b;
+            color: white;
+            padding: 10px;
+        }
+
         .btn-agregar {
             background: linear-gradient(135deg, #10b981, #059669);
             color: white;
@@ -137,7 +144,7 @@
             background: linear-gradient(135deg, #8b5cf6, #7c3aed);
             box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
         }
-        .btn-editar { 
+        .btn-modificar { 
             background: linear-gradient(135deg, #f59e0b, #d97706);
             box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
         }
@@ -157,7 +164,7 @@
             padding: 14px 35px;
             background: linear-gradient(135deg, #6b7280, #4b5563);
             color: white;
-            border: none;
+            border: noe;
             border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
@@ -223,7 +230,7 @@
             border-radius: 12px;
             color: white;
             font-weight: 600;
-            z-index: 1000;
+            z-index: 10001;
             animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2.6s forwards;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
             border-left: 5px solid;
@@ -286,7 +293,7 @@
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 10000;
         }
 
         .modal-content {
@@ -355,6 +362,29 @@
             background: rgba(255,255,255,0.15);
         }
 
+        /* ESTILOS ESPECÍFICOS PARA SELECTS EN MODALES - AGREGADOS */
+        .modal-input select {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .modal-input select option {
+            background: #1e293b;
+            color: white;
+            padding: 10px;
+        }
+
+        .modal-input select:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: rgba(255,255,255,0.15);
+        }
+
         .modal-actions {
             display: flex;
             gap: 15px;
@@ -412,6 +442,39 @@
             height: 20px;
             accent-color: #2563eb;
         }
+
+        .modal-input select {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    width: 100%;
+    font-size: 16px;
+}
+
+/* Estilos para selects en modales */
+select.modal-input {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    width: 100%;
+    font-size: 16px;
+}
+
+select.modal-input option {
+    background: #1e293b;
+    color: white;
+    padding: 10px;
+}
+
+select.modal-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: rgba(255,255,255,0.15);
+}
     </style>
 </head>
 <body>
@@ -484,17 +547,17 @@
             </div>
         </div>
 
-        <!-- Modal para editar usuario -->
-        <div id="modalEditar" class="modal-backdrop">
+        <!-- Modal para modificar usuario -->
+        <div id="modalModificar" class="modal-backdrop">
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="icon">✏️</div>
-                    <h3>Editar Usuario</h3>
+                    <h3>Modificar Usuario</h3>
                 </div>
                 <div class="modal-body">
-                    <input type="text" id="editNombre" class="modal-input" placeholder="Nombre de usuario">
-                    <input type="password" id="editContrasena" class="modal-input" placeholder="Nueva contraseña">
-                    <select id="editRol" class="modal-input">
+                    <input type="text" id="modificarNombre" class="modal-input" placeholder="Nombre de usuario">
+                    <input type="password" id="modificarContrasena" class="modal-input" placeholder="Nueva contraseña">
+                    <select id="modificarRol" class="modal-input">
                         <option value="">Seleccionar rol</option>
                         <option value="Administrador">Administrador</option>
                         <option value="Dueño">Dueño</option>
@@ -503,8 +566,8 @@
                     </select>
                 </div>
                 <div class="modal-actions">
-                    <button class="modal-btn confirm" onclick="confirmarEditar()">💾 Guardar Cambios</button>
-                    <button class="modal-btn cancel" onclick="cancelarEditar()">❌ Cancelar</button>
+                    <button class="modal-btn confirm" onclick="confirmarModificar()">💾 Guardar Cambios</button>
+                    <button class="modal-btn cancel" onclick="cancelarModificar()">❌ Cancelar</button>
                 </div>
             </div>
         </div>
@@ -562,7 +625,7 @@
                         ${u.rol === "Invitado" ? 
                             `<button class="btn-accion btn-permisos" onclick="editarPermisos(${i})">⚙️ Permisos</button>` : 
                             "<span style='color: #6b7280;'>—</span>"}
-                        <button class="btn-accion btn-editar" onclick="mostrarModalEditar(${i})">✏️ Editar</button>
+                        <button class="btn-accion btn-modificar" onclick="mostrarModalModificar(${i})">✏️ Modificar</button>
                         <button class="btn-accion btn-eliminar" onclick="mostrarModalEliminar(${i})">🗑️ Eliminar</button>
                     </td>`;
                 tabla.appendChild(fila);
@@ -579,8 +642,9 @@
                 return;
             }
             
-            if (usuarios.some(u => u.user === nombre)) {
-                notificar("⚠️ El usuario ya existe", "error");
+            // VALIDACIÓN DE USUARIO DUPLICADO
+            if (usuarios.some(u => u.user.toLowerCase() === nombre.toLowerCase())) {
+                notificar("❌ Ya existe un usuario con ese nombre", "error");
                 return;
             }
 
@@ -633,145 +697,134 @@
             usuarioSeleccionadoIndex = -1;
         }
 
-        // ===================== MODALES EDITAR =====================
-        function mostrarModalEditar(i) {
+        // ===================== MODALES MODIFICAR =====================
+        function mostrarModalModificar(i) {
             usuarioSeleccionadoIndex = i;
             const usuario = usuarios[i];
             
-            document.getElementById('editNombre').value = usuario.user;
-            document.getElementById('editContrasena').value = usuario.pass;
-            document.getElementById('editRol').value = usuario.rol;
+            document.getElementById('modificarNombre').value = usuario.user;
+            document.getElementById('modificarContrasena').value = usuario.pass;
+            document.getElementById('modificarRol').value = usuario.rol;
             
-            document.getElementById('modalEditar').style.display = 'flex';
+            document.getElementById('modalModificar').style.display = 'flex';
         }
 
-        function confirmarEditar() {
+        function confirmarModificar() {
             if (usuarioSeleccionadoIndex !== -1) {
-                const nuevoNombre = document.getElementById('editNombre').value.trim();
-                const nuevaContrasena = document.getElementById('editContrasena').value.trim();
-                const nuevoRol = document.getElementById('editRol').value;
+                const nuevoNombre = document.getElementById('modificarNombre').value.trim();
+                const nuevaContrasena = document.getElementById('modificarContrasena').value.trim();
+                const nuevoRol = document.getElementById('modificarRol').value;
 
-                if (!nuevoNombre || !nuevaContrasena || !nuevoRol) {
-                    notificar("❌ Completa todos los campos", "error");
+                if (!nuevoNombre || !nuevoRol) {
+                    notificar("❌ Completa todos los campos obligatorios", "error");
                     return;
                 }
 
-                usuarios[usuarioSeleccionadoIndex] = { 
-                    ...usuarios[usuarioSeleccionadoIndex],
-                    user: nuevoNombre, 
-                    pass: nuevaContrasena, 
-                    rol: nuevoRol 
-                };
+                // VALIDACIÓN DE USUARIO DUPLICADO AL MODIFICAR
+                const usuarioDuplicado = usuarios.find((u, index) => 
+                    index !== usuarioSeleccionadoIndex &&
+                    u.user.toLowerCase() === nuevoNombre.toLowerCase()
+                );
+
+                if (usuarioDuplicado) {
+                    notificar(`❌ Ya existe otro usuario con el nombre "${nuevoNombre}"`, "error");
+                    return;
+                }
+
+                // Actualizar usuario
+                usuarios[usuarioSeleccionadoIndex].user = nuevoNombre;
+                usuarios[usuarioSeleccionadoIndex].rol = nuevoRol;
+                
+                // Solo actualizar contraseña si se proporcionó una nueva
+                if (nuevaContrasena) {
+                    usuarios[usuarioSeleccionadoIndex].pass = nuevaContrasena;
+                }
                 
                 guardarUsuarios();
                 mostrarUsuarios();
-                cancelarEditar();
+                cancelarModificar();
                 notificar("✏️ Usuario modificado correctamente");
             }
         }
 
-        function cancelarEditar() {
-            document.getElementById('modalEditar').style.display = 'none';
+        function cancelarModificar() {
+            document.getElementById('modalModificar').style.display = 'none';
             usuarioSeleccionadoIndex = -1;
         }
 
-      // ===================== PERMISOS CORREGIDO =====================
-function editarPermisos(i) {
-    console.log("🔧 Editando permisos para usuario:", i, usuarios[i]);
-    
-    const u = usuarios[i];
-    
-    // Asegurarnos de que permisos existe
-    if (!u.permisos) {
-        u.permisos = [];
-    }
-    
-    console.log("Permisos actuales:", u.permisos);
-    
-    // Crear modal de permisos desde cero
-    const modalHTML = `
-        <div class="modal-backdrop" id="modalPermisos" style="display: flex; z-index: 1000;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="icon">🔧</div>
-                    <h3>Permisos para <span style="color: #60a5fa;">${u.user}</span></h3>
-                </div>
-                <div class="modal-body">
-                    <div class="permiso-item">
-                        <input type="checkbox" id="checkVisualizar" ${u.permisos.includes("Visualizar Dispositivos") ? "checked" : ""}>
-                        <label for="checkVisualizar">👁️ Visualizar Dispositivos</label>
+        // ===================== PERMISOS =====================
+        function editarPermisos(i) {
+            console.log("🔧 Editando permisos para usuario:", i, usuarios[i]);
+            
+            const u = usuarios[i];
+            
+            // Asegurarnos de que permisos existe
+            if (!u.permisos) {
+                u.permisos = [];
+            }
+            
+            console.log("Permisos actuales:", u.permisos);
+            
+            // Crear modal de permisos desde cero
+            const modalHTML = `
+                <div class="modal-backdrop" id="modalPermisos" style="display: flex; z-index: 10000;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="icon">🔧</div>
+                            <h3>Permisos para <span style="color: #60a5fa;">${u.user}</span></h3>
+                        </div>
+                        <div class="modal-body">
+                            <div class="permiso-item">
+                                <input type="checkbox" id="checkVisualizar" ${u.permisos.includes("Visualizar Dispositivos") ? "checked" : ""}>
+                                <label for="checkVisualizar">👁️ Visualizar Dispositivos</label>
+                            </div>
+                            <div class="permiso-item">
+                                <input type="checkbox" id="checkControlar" ${u.permisos.includes("Controlar Dispositivos") ? "checked" : ""}>
+                                <label for="checkControlar">🎛️ Controlar Dispositivos</label>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button class="modal-btn confirm" id="btnGuardarPermisos">💾 Guardar</button>
+                            <button class="modal-btn cancel" id="btnCancelarPermisos">❌ Cancelar</button>
+                        </div>
                     </div>
-                    <div class="permiso-item">
-                        <input type="checkbox" id="checkControlar" ${u.permisos.includes("Controlar Dispositivos") ? "checked" : ""}>
-                        <label for="checkControlar">🎛️ Controlar Dispositivos</label>
-                    </div>
                 </div>
-                <div class="modal-actions">
-                    <button class="modal-btn confirm" id="btnGuardarPermisos">💾 Guardar</button>
-                    <button class="modal-btn cancel" id="btnCancelarPermisos">❌ Cancelar</button>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    // Insertar el modal en el body
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-    
-    // Agregar event listeners
-    document.getElementById('btnGuardarPermisos').onclick = function() {
-        guardarPermisosNuevo(i);
-    };
-    
-    document.getElementById('btnCancelarPermisos').onclick = function() {
-        document.getElementById('modalPermisos').remove();
-    };
-}
+            `;
+            
+            // Insertar el modal en el body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Agregar event listeners
+            document.getElementById('btnGuardarPermisos').onclick = function() {
+                guardarPermisos(i);
+            };
+            
+            document.getElementById('btnCancelarPermisos').onclick = function() {
+                document.getElementById('modalPermisos').remove();
+            };
+        }
 
-function guardarPermisosNuevo(i) {
-    const checkVisualizar = document.getElementById('checkVisualizar');
-    const checkControlar = document.getElementById('checkControlar');
-    
-    if (!checkVisualizar || !checkControlar) {
-        console.error("No se encontraron los checkboxes");
-        return;
-    }
-    
-    const permisos = [];
-    if (checkVisualizar.checked) permisos.push("Visualizar Dispositivos");
-    if (checkControlar.checked) permisos.push("Controlar Dispositivos");
-    
-    console.log("💾 Guardando permisos:", permisos);
-    
-    usuarios[i].permisos = permisos;
-    guardarUsuarios();
-    mostrarUsuarios();
-    
-    // Cerrar modal
-    const modal = document.getElementById('modalPermisos');
-    if (modal) modal.remove();
-    
-    notificar("✅ Permisos actualizados correctamente");
-}
-function guardarPermisosNuevo(i) {
-    const checkVisualizar = document.getElementById('checkVisualizar');
-    const checkControlar = document.getElementById('checkControlar');
-    
-    const permisos = [];
-    if (checkVisualizar && checkVisualizar.checked) permisos.push("Visualizar Dispositivos");
-    if (checkControlar && checkControlar.checked) permisos.push("Controlar Dispositivos");
-    
-    console.log("💾 Guardando permisos:", permisos);
-    
-    usuarios[i].permisos = permisos;
-    guardarUsuarios();
-    mostrarUsuarios();
-    
-    // Cerrar modal
-    const modal = document.getElementById('modalPermisos');
-    if (modal) modal.remove();
-    
-    notificar("✅ Permisos actualizados correctamente");
-}
+        function guardarPermisos(i) {
+            const checkVisualizar = document.getElementById('checkVisualizar');
+            const checkControlar = document.getElementById('checkControlar');
+            
+            const permisos = [];
+            if (checkVisualizar && checkVisualizar.checked) permisos.push("Visualizar Dispositivos");
+            if (checkControlar && checkControlar.checked) permisos.push("Controlar Dispositivos");
+            
+            console.log("💾 Guardando permisos:", permisos);
+            
+            usuarios[i].permisos = permisos;
+            guardarUsuarios();
+            mostrarUsuarios();
+            
+            // Cerrar modal
+            const modal = document.getElementById('modalPermisos');
+            if (modal) modal.remove();
+            
+            notificar("✅ Permisos actualizados correctamente");
+        }
+
         // ===================== INICIALIZACIÓN =====================
         document.addEventListener('DOMContentLoaded', function() {
             console.log("Inicializando gestión de usuarios...");
@@ -781,6 +834,14 @@ function guardarPermisosNuevo(i) {
             const userData = JSON.parse(localStorage.getItem("usuarioActivo"));
             if (userData) {
                 document.getElementById("currentUser").textContent = userData.user;
+            }
+        });
+
+        // Cerrar modales haciendo clic fuera de ellos
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-backdrop')) {
+                e.target.style.display = 'none';
+                usuarioSeleccionadoIndex = -1;
             }
         });
     </script>

@@ -2,18 +2,336 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Dispositivos</title>
-  <link rel="stylesheet" href="../Styles/main.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizar Dispositivos - Domotik</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    /* === TEMA OSCURO COHERENTE === */
+    body {
+      background: linear-gradient(135deg, #0a1a2f, #092c48);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(255,255,255,0.1);
+      padding: 10px 20px;
+      border-radius: 25px;
+    }
+
+    .user-role {
+      background: linear-gradient(135deg, #10b981, #059669);
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      background: linear-gradient(45deg, #60a5fa, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+    }
+
+    h2 {
+      color: #e2e8f0;
+      margin-bottom: 25px;
+      border-left: 4px solid #10b981;
+      padding-left: 15px;
+      font-size: 1.8em;
+    }
+
+    /* === TABLA MEJORADA === */
+    .table-container {
+      background: rgba(255,255,255,0.08);
+      padding: 25px;
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.15);
+      overflow-x: auto;
+    }
+
+    .devices-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .devices-table th {
+      background: linear-gradient(135deg, #10b981, #059669);
+      padding: 18px;
+      text-align: left;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .devices-table td {
+      padding: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: #e2e8f0;
+      font-size: 15px;
+    }
+
+    .devices-table tr:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .devices-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* === ESTADOS BONITOS === */
+    .estado-on {
+      color: #10b981;
+      font-weight: bold;
+      background: rgba(16, 185, 129, 0.1);
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    .estado-off {
+      color: #9ca3af;
+      font-weight: bold;
+      background: rgba(156, 163, 175, 0.1);
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    /* === BOTONES DE NAVEGACIÓN === */
+    .nav-btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn.back {
+      background: linear-gradient(135deg, #6b7280, #4b5563);
+      box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+    }
+
+    .nav-btn.logout {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    /* === ESTADÍSTICAS === */
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .stat-number {
+      font-size: 2em;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      color: #9ca3af;
+      font-size: 0.9em;
+    }
+
+    .stat-on { color: #10b981; }
+    .stat-off { color: #9ca3af; }
+    .stat-total { color: #60a5fa; }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .devices-table {
+        font-size: 14px;
+      }
+      
+      .devices-table th,
+      .devices-table td {
+        padding: 12px 8px;
+      }
+      
+      nav {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-<body onload="mostrarDispositivos(false)">
-  <div class="content">
+<body>
+  <div class="container">
     <nav>
-      <button onclick="window.location.href='dashboard.html'">⬅ Volver</button>
-      <button onclick="cerrarSesion()">Cerrar sesión</button>
+      <button class="nav-btn back" onclick="window.location.href='dashboard.html'">
+        ⬅ Volver al Dashboard
+      </button>
+      <div class="user-info">
+        <span id="currentUser">Usuario</span>
+        <span class="user-role" id="userRole">Rol</span>
+      </div>
+      <button class="nav-btn logout" onclick="cerrarSesion()">
+        🚪 Cerrar Sesión
+      </button>
     </nav>
-    <h2>👁️ Visualizar Dispositivos</h2>
-    <table id="tablaDispositivos"></table>
+
+    <h1>👁️ Visualizar Dispositivos</h1>
+
+    <!-- Estadísticas -->
+    <div class="stats-container" id="estadisticas">
+      <!-- Las estadísticas se cargan con JavaScript -->
+    </div>
+
+    <!-- Tabla de dispositivos -->
+    <div class="table-container">
+      <h2>📋 Dispositivos Existentes</h2>
+      <table class="devices-table" id="tablaDispositivos">
+        <tr>
+          <th>Nombre</th>
+          <th>Tipo</th>
+          <th>Zona</th>
+          <th>Estado</th>
+        </tr>
+        <!-- Los dispositivos se cargan con JavaScript -->
+      </table>
+    </div>
   </div>
-  <script src="../Scripts/domotik.js"></script>
+
+  <script>
+    // ===================== VARIABLES GLOBALES =====================
+    let dispositivos = JSON.parse(localStorage.getItem("dispositivosDomotik")) || [];
+
+    // ===================== FUNCIONES BÁSICAS =====================
+    function cerrarSesion() {
+      localStorage.removeItem("usuarioActivo");
+      setTimeout(() => {
+        window.location.href = "../index.html";
+      }, 500);
+    }
+
+    function calcularEstadisticas() {
+      const total = dispositivos.length;
+      const encendidos = dispositivos.filter(d => d.estado === "Encendido").length;
+      const apagados = total - encendidos;
+
+      const statsContainer = document.getElementById('estadisticas');
+      statsContainer.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-number stat-total">${total}</div>
+          <div class="stat-label">Total Dispositivos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-on">${encendidos}</div>
+          <div class="stat-label">Encendidos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-off">${apagados}</div>
+          <div class="stat-label">Apagados</div>
+        </div>
+      `;
+    }
+
+    function mostrarDispositivos() {
+      const tabla = document.getElementById("tablaDispositivos");
+      if (!tabla) return;
+
+      // Mantener solo los headers
+      const headers = tabla.innerHTML.split('</tr>')[0] + '</tr>';
+      tabla.innerHTML = headers;
+
+      if (dispositivos.length === 0) {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td colspan="4" style="text-align: center; padding: 40px; color: #9ca3af;">
+            📭 No hay dispositivos registrados
+          </td>`;
+        tabla.appendChild(fila);
+        return;
+      }
+
+      dispositivos.forEach((d, i) => {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td><strong>${d.nombre}</strong></td>
+          <td>${d.tipo}</td>
+          <td>${d.zona}</td>
+          <td>
+            <span class="${d.estado === "Encendido" ? "estado-on" : "estado-off"}">
+              ${d.estado === "Encendido" ? "💡 Encendido" : "🔌 Apagado"}
+            </span>
+          </td>`;
+        tabla.appendChild(fila);
+      });
+    }
+
+    // ===================== INICIALIZACIÓN =====================
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log("Inicializando visualización de dispositivos...");
+      
+      // Mostrar usuario actual
+      const userData = JSON.parse(localStorage.getItem("usuarioActivo"));
+      if (userData) {
+        document.getElementById("currentUser").textContent = userData.user;
+        document.getElementById("userRole").textContent = userData.rol;
+      }
+
+      calcularEstadisticas();
+      mostrarDispositivos();
+    });
+  </script>
 </body>
 </html>
